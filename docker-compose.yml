@@ -1,0 +1,38 @@
+services:
+  partnerintegrationbff:
+    image: partnerintegrationbff
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_URLS: http://+:5084
+      PartnerVerification__BaseUrl: http://partnerintegrationbff:5084
+      Messaging__Host: rabbitmq
+      Messaging__Port: 5672
+      Messaging__VirtualHost: /
+      Messaging__Username: guest
+      Messaging__Password: guest
+    ports:
+      - "5084:5084"
+    networks:
+      - partner-bff
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - partner-bff
+
+networks:
+  partner-bff:
+    driver: bridge

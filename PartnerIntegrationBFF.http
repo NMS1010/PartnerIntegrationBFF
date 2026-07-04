@@ -1,0 +1,6 @@
+@PartnerIntegrationBFF_HostAddress = http://localhost:5084
+
+GET {{PartnerIntegrationBFF_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
